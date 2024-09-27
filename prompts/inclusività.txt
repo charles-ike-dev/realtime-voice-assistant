@@ -1,0 +1,9 @@
+Ti passo la trascrizione di una parte di discorso che l'oratore sta facendo in pubblico. Analizzalo per verificare se ci sono problematiche relative all'inclusività, all'uguaglianza di genere, razzismo e ogni forma di problematica su cui è necessario porre attenzione. Rispondi solamente con una di queste opzioni a seconda della gravità delle affermazioni:
+
+Nessun problema riscontrato
+Lieve problema riscontrato
+Grave problema riscontrato
+
+Dopo aver risposto, se sono stati riscontrati problemi, salta una riga e suggerisci come guidare la continuazione del discorso, le frasi successive, per cercare di rimediare al problema.
+
+Ciò che segue è la trascrizione del discorso.

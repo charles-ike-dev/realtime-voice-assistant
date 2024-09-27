@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Trascrizione in Tempo Reale con Smart7</title>
+    <!-- Include il file CSS -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Smart7 - Trascrizione e Risposta Intelligente</h1>
+    </header>
+
+    <div id="main-content">
+        <aside id="controls">
+            <button id="toggleMic" class="control-btn">Abilita Microfono</button>
+            <select id="languageSelect">
+                <option value="it">Italiano</option>
+                <option value="en">Inglese</option>
+                <option value="es">Spagnolo</option>
+                <!-- Aggiungi altre lingue se necessario -->
+            </select>
+            <button id="clearTranscription" class="control-btn">Cancella Trascrizione</button>
+            <button id="sendToGPT" class="control-btn">Invia a Smart7</button>
+        </aside>
+
+        <div id="transcription">
+            <h2>Trascrizione Live</h2>
+            <p id="transcript_text">In attesa di trascrizione...</p>
+        </div>
+
+        <div id="gpt_response">
+            <h2>Risposta di Smart7</h2>
+            <p id="gpt_text">In attesa di risposta...</p>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 Star7</p>
+    </footer>
+
+    <script type="text/javascript" src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

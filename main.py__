@@ -1,0 +1,53 @@
+from openai import OpenAI
+import os
+from flask import Flask, render_template
+from flask_socketio import SocketIO, emit
+
+# Initialize Flask and SocketIO
+app = Flask(__name__)
+socketio = SocketIO(app)
+
+# Initialize OpenAI client
+client = OpenAI(api_key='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')
+
+# Initialize variables
+transcription = ""
+
+# Function to handle audio data sent from the client
+@socketio.on('audio_data')
+def handle_audio_data(data):
+    global transcription
+    # Save the received audio data to a file
+    audio_file_path = "client_audio.wav"
+    with open(audio_file_path, 'wb') as f:
+        f.write(data)
+    # Transcribe the audio using Whisper
+    transcription = transcribe_audio(audio_file_path)
+    socketio.emit('transcription', transcription)  # Send transcription to front-end
+    # Send the transcription to GPT-4
+    send_to_gpt4(transcription)
+
+# Function to transcribe audio using Whisper API
+def transcribe_audio(file_path):
+    with open(file_path, 'rb') as audio_file:
+        response = client.audio.transcriptions.create(model="whisper-1", file=audio_file)
+    return response.text
+
+# Function to send transcription to GPT-4
+def send_to_gpt4(segment):
+    prompt = "You are an assistant. Analyze the following transcription and provide insights: " + segment
+    response = client.chat.completions.create(
+        model="gpt-4",
+        messages=[{"role": "system", "content": prompt}]
+    )
+    gpt_output = response.choices[0].message.content
+    # Emit the result to the front-end
+    socketio.emit('gpt_response', gpt_output)
+
+# Front-end HTML
+@app.route('/')
+def index():
+    return render_template('index.html')
+
+if __name__ == "__main__":
+    socketio.run(app, debug=True)

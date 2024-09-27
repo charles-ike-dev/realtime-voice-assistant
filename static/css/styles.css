@@ -1,0 +1,28 @@
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(90deg, #991e4a 0%, #003e51 100%);
+    color: #333;
+}
+
+h1, h2 {
+    font-weight: bold;
+}
+
+#transcription, #gpt_response {
+    max-height: 70vh;
+    overflow-y: auto;
+	margin: 5px;
+}
+
+#controls {
+	margin: 5px;
+}
+
+#gpt_response {
+	margin: 5px;
+}
+
+footer {
+    background: linear-gradient(90deg, #991e4a 0%, #003e51 100%);
+}

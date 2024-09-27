@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Real-Time Transcription with GPT-4</title>
+	<!-- Include the CSS file -->
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+
+</head>
+<body>
+    <div id="transcription">
+        <h2>Live Transcription</h2>
+        <p id="transcript_text">Waiting for transcription...</p>
+    </div>
+
+    <div id="gpt_response">
+        <h2>Smart7 Response</h2>
+        <p id="gpt_text">Waiting for response...</p>
+    </div>
+
+    <script type="text/javascript">
+        var socket = io();
+
+        // Update the transcription in real-time
+        socket.on('transcription', function(data) {
+            document.getElementById('transcript_text').innerText = data;
+        });
+
+        // Update the GPT-4 response in real-time
+        socket.on('gpt_response', function(data) {
+            document.getElementById('gpt_text').innerText = data;
+        });
+
+        // Variables for audio processing and silence detection
+        var mediaRecorder;
+        var audioContext;
+        var analyser;
+        var dataArray;
+        var silenceChecker;
+        var silenceStartedAt = null;
+        var minSilenceDuration = 1000; // 1 second of silence to trigger processing
+        var silenceThreshold = 5; // Adjust this threshold based on testing
+        var hadSound = false; // Indicates if sound was detected during recording
+
+        // Function to capture microphone audio and send it to the server upon silence detection
+        function startRecording() {
+            navigator.mediaDevices.getUserMedia({ audio: true })
+            .then(function(stream) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                var source = audioContext.createMediaStreamSource(stream);
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 2048;
+                source.connect(analyser);
+                dataArray = new Uint8Array(analyser.fftSize);
+
+                mediaRecorder = new MediaRecorder(stream);
+                mediaRecorder.start();
+
+                mediaRecorder.ondataavailable = function(event) {
+                    // Only send audio data if sound was detected
+                    if (hadSound) {
+                        socket.emit('audio_data', event.data);
+                    } else {
+                        console.log('Silent audio detected, not sending for transcription.');
+                    }
+                };
+
+                mediaRecorder.onstop = function() {
+                    console.log('Recording stopped due to silence.');
+                    // Restart recording after processing
+                    if (mediaRecorder.state === 'inactive') {
+                        hadSound = false; // Reset sound detection
+                        mediaRecorder.start();
+                        silenceStartedAt = null;
+                        silenceChecker = setInterval(checkSilence, 200);
+                    }
+                };
+
+                function checkSilence() {
+                    analyser.getByteTimeDomainData(dataArray);
+
+                    var sum = 0;
+                    for (var i = 0; i < dataArray.length; i++) {
+                        var value = dataArray[i] - 128;
+                        sum += Math.abs(value);
+                    }
+                    var average = sum / dataArray.length;
+
+                    if (average < silenceThreshold) {
+                        // Silence detected
+                        if (!silenceStartedAt) {
+                            silenceStartedAt = Date.now();
+                        } else {
+                            if (Date.now() - silenceStartedAt > minSilenceDuration) {
+                                // Enough silence, stop recording
+                                mediaRecorder.stop();
+                                clearInterval(silenceChecker);
+                            }
+                        }
+                    } else {
+                        // Sound detected
+                        hadSound = true;
+                        silenceStartedAt = null;
+                    }
+                }
+
+                silenceChecker = setInterval(checkSilence, 200);
+
+            })
+            .catch(function(err) {
+                console.error('Error accessing the microphone: ' + err);
+            });
+        }
+
+        // Start recording when the page loads
+        window.onload = function() {
+            startRecording();
+        };
+    </script>
+</body>
+</html>

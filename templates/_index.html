@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <title>Trascrizione in Tempo Reale con Smart7</title>
+    <!-- Includi Tailwind CSS tramite CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Includi Socket.io -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+    <header class="bg-purple-700 text-white py-6">
+        <h1 class="text-3xl font-bold text-center">Smart7 - Trascrizione e Risposta Intelligente</h1>
+    </header>
+
+    <div id="main-content" class="flex flex-col md:flex-row">
+        <aside id="controls" class="w-full md:w-1/5 bg-white p-6 shadow-lg">
+            <button id="toggleMic" class="w-full bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded mb-4">Abilita Microfono</button>
+            <select id="languageSelect" class="w-full bg-gray-200 p-2 rounded mb-4">
+                <option value="it">Italiano</option>
+                <option value="en">Inglese</option>
+                <option value="es">Spagnolo</option>
+            </select>
+            <select id="promptSelect" class="w-full bg-gray-200 p-2 rounded mb-4">
+                <!-- Popolato da JavaScript -->
+            </select>
+            <button id="clearTranscription" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded mb-4">Cancella Trascrizione</button>
+            <button id="sendToGPT" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded">Invia a Smart7</button>
+        </aside>
+
+        <div class="flex flex-col md:flex-row w-full">
+            <div id="transcription" class="w-full md:w-1/2 bg-white p-6 m-4 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-semibold border-b-2 border-purple-500 pb-2 mb-4">Trascrizione Live</h2>
+                <p id="transcript_text" class="text-gray-700">In attesa di trascrizione...</p>
+            </div>
+
+            <div id="gpt_response" class="w-full md:w-1/2 bg-white p-6 m-4 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-semibold border-b-2 border-purple-500 pb-2 mb-4">Risposta di Smart7</h2>
+                <p id="gpt_text" class="text-gray-700">In attesa di risposta...</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-purple-700 text-white text-center py-4">
+        <p>&copy; 2024 Star7</p>
+    </footer>
+
+    <!-- Includi il tuo script JavaScript -->
+    <script type="text/javascript" src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

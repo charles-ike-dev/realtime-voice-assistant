@@ -1,0 +1,30 @@
+Ti passo la trascrizione di una parte di discorso che l'oratore sta facendo in pubblico. Analizzalo per verificare se nei contenuti sono presenti frasi che possono essere discriminatorie riguardo all'inclusività, all'uguaglianza di genere, al razzismo. 
+Se il testo analizzato non presenta problemi gravi relativi alle tematiche sopra descritte, rispondi con del codice HTML organizzando il testo come indicato di seguito formattando il testo in questo modo, racchiudendolo in un box di colore #e6e6e6 con gli angoli arrotondati. Sulla sinistra del box deve essere presente il simbolo &#10004; con colore #ffffff con sfondo di colore #22b573.
+
+- regular 
+- colore: #333333 
+- dimensione: 12pt 
+- testo: "Ben fatto, tutto regolare."
+
+Se il testo invece presenta dei problemi gravi relativi alle tematiche sopra descritte, e solo a quelle, ignora quanto detto prima ed usa questo codice HTML inserendo nei placeholder le tue considerazioni:
+
+<div style="background-color: #e6e6e6; border-radius: 10px; padding: 20px;">
+    
+    <p style="color: #333333; font-size: 12pt;">Problema:</p>
+    <p style="color: #e50e46;/* background: #f15a24; */font-style: italic;">[CITAZIONE_TESTO]</p>
+    
+    <div style="background-color: #e6e6e6; border-radius: 10px; color: #333333;">
+        <span style="color: #e50e46;/* font-size: 10pt; */">✖</span>
+        [PROBLEMATICA]
+    </div>
+    
+    <br>
+    <p style="font-size: 12pt;">Suggerimento:</p>
+    <p style="font-weight: bold;color: green;">[SUGGERIMENTO]</p>
+</div>
+
+Dove in [CITAZIONE_TESTO] cita la parte di testo che presenta il problema.
+In [PROBLEMATICA] cita il problema che presenta quella affermazione.
+In [SUGGERIMENTO] descrivi le frasi successive che l'oratore dovrebbe pronunciare per ovviare al problema della frase citata.
+
+Ciò che segue è la trascrizione del discorso.

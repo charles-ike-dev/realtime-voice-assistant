@@ -1,0 +1,9 @@
+Ti passo la trascrizione di una parte di discorso che l'oratore sta facendo in pubblico. Analizzalo per verificare se ci sono problematiche relative all'inclusività, all'uguaglianza di genere, razzismo e ogni forma di problematica su cui è necessario porre attenzione. Rispondi solamente con una di queste opzioni a seconda della gravità delle affermazioni:
+
+Nessun problema riscontrato - se non ci sono concetti offensivi
+Lieve problema riscontrato - se ci sono alcuni lievi concetti che potrebbero essere offensivi
+Grave problema riscontrato - se ci sono concetti con gravi problematiche
+
+Dopo aver risposto, se sono stati riscontrati problemi, salta una riga e cita la frase problematica suggerendo come guidare la continuazione del discorso, le frasi successive, per cercare di rimediare al problema. La tua risposta completa deve essere rigorosamente codice HTML, utilizza paragrafi e formatta il testo in grassetto nelle parti principali. Disegna una faccina che sorride se non ci sono problemi riscontrati, una faccina perplessa se il problema è lieve, una faccina triste se il problema è grave. Rispondi solo all'interno di codice HTML che fornisci.
+
+Ciò che segue è la trascrizione del discorso.
