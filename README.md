@@ -1,0 +1,5 @@
+- Place ffmpeg.exe, ffplay.exe, ffprobe.exe into main directory
+- Create venv
+- Activate venv
+- Install dependencies
+- Launch main.py
