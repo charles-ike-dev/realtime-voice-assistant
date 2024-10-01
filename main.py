@@ -18,6 +18,37 @@ transcription = ""
 use_case = ""
 transcription_language = ""
 
+# Dizionario di mappatura delle lingue ai codici ISO 639-1
+language_mapping = {
+    'italiano': 'it',
+    'italian': 'it',
+    'inglese': 'en',
+    'english': 'en',
+    'spagnolo': 'es',
+    'spanish': 'es',
+    'tedesco': 'de',
+    'german': 'de',
+    'francese': 'fr',
+    'french': 'fr',
+    'portoghese': 'pt',
+    'portuguese': 'pt',
+    'russo': 'ru',
+    'russian': 'ru',
+    'cinese': 'zh',
+    'chinese': 'zh',
+    'giapponese': 'ja',
+    'japanese': 'ja',
+    'arabo': 'ar',
+    'arabic': 'ar',
+    # Aggiungi altre lingue se necessario
+}
+
+def convert_language(input_string):
+    # Converti la stringa in minuscolo e rimuovi spazi
+    input_string = input_string.lower().strip()
+    # Ottieni il codice ISO 639-1 dal dizionario
+    return language_mapping.get(input_string, 'codice non trovato')
+
 # Uso variabili globali, ma funzionano per tutti gli utenti. Da considerare l'uso di variabili di sessione, per utente
 @socketio.on('language_changed')
 def handle_language(language):
@@ -55,8 +86,9 @@ def handle_audio_data(data):
 
 # Function to transcribe audio using Whisper API
 def transcribe_audio(file_path):
+    language_code = convert_language(transcription_language)
     with open(file_path, 'rb') as audio_file:
-        response = client.audio.transcriptions.create(model="whisper-1", file=audio_file, prompt="", response_format="verbose_json", language=transcription_language)
+        response = client.audio.transcriptions.create(model="whisper-1", file=audio_file, prompt="", response_format="verbose_json", language=language_code)
         # Converte l'oggetto response in un dizionario
         response_dict = response.to_dict()
         # Verifica se 'segments' esiste nel dizionario
@@ -88,7 +120,7 @@ def read_prompt_from_file(file_path):
 # Funzione per inviare la trascrizione a GPT-4
 def send_to_gpt4(segment):
     #file_path = "prompt.txt"  # Percorso del file
-    file_path = './prompts/' + use_case
+    file_path = './prompts/' + use_case + '.txt'
     prompt_from_file = read_prompt_from_file(file_path)
     
     # Crea il prompt unendo il testo del file con il segmento fornito

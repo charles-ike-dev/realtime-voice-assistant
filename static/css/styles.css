@@ -1,7 +1,14 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 body {
     margin: 0;
-    font-family: 'Roboto', sans-serif;
-    background: linear-gradient(90deg, #991e4a 0%, #003e51 100%);
+    /*font-family: 'Roboto', sans-serif;*/
+    background: linear-gradient(180deg, rgba(153, 30, 74, 0.5) 0%, rgba(153, 30, 74, 0) 20%), linear-gradient(to bottom right, #991e4a 0%, #003e51 50%) no-repeat;
+    background-size: cover;
+    background-attachment: fixed;
     color: #333;
 }
 
@@ -10,19 +17,149 @@ h1, h2 {
 }
 
 #transcription, #gpt_response {
-    max-height: 70vh;
-    overflow-y: auto;
-	margin: 5px;
+    /*max-height: 70vh;*/
+    /*overflow-y: auto;*/
+	/*margin: 5px;*/
 }
 
 #controls {
-	margin: 5px;
+	/*margin: 5px;*/
 }
 
 #gpt_response {
-	margin: 5px;
+        background-size: contain;
+        background-repeat: no-repeat; /* Prevents tiling of the image */
+        background-position: center; /* Centers the image */
+    }
+
+#toggleMic:hover #micIcon {
+    content: url('static/images/RtA_Icon_Microfono ON.png');
 }
 
-footer {
-    background: linear-gradient(90deg, #991e4a 0%, #003e51 100%);
+/* General button styles */
+#toggleMic {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%; /* Ensure full width */
+}
+
+/* Hover state */
+#toggleMic:hover {
+    background-color: white;
+    color: #e50e46;
+    border: 1px solid #e50e46;
+}
+
+/* Active state */
+#toggleMic.active {
+    background-color: white;
+    color: #e50e46;
+    border: 1px solid #e50e46;
+}
+
+/* Mic icon visibility */
+#micIcon {
+    width: 23px;
+    height: 31px;
+    visibility: visible; /* Ensure visibility */
+}
+
+/* Optional: Ensure there's no unwanted focus outline */
+#toggleMic:focus {
+    outline: none; /* Remove focus outline if necessary */
+}
+
+/* Ensure the mic icon appears on hover as well */
+#toggleMic:hover #micIcon {
+    visibility: visible; /* Keep the icon visible on hover */
+}
+
+
+
+
+
+.brand-group {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown {
+    background-color: #002733; /* Background color of the button */
+    /*border: 1px solid #7f9ea8; !* Border color *!*/
+    color: white; /* Text color */
+    padding: 10px 20px; /* Padding for the button */
+    border-radius: 8px; /* Rounded corners */
+    cursor: pointer; /* Pointer cursor on hover */
+}
+
+.dropdown:focus {
+    outline: none; /* Remove outline on focus */
+}
+
+.dropdown-menu {
+    position: absolute; /* Position relative to the button */
+    background-color: #002733; /* Background color of the dropdown */
+    border: 1px solid #7f9ea8; /* Border color */
+    border-radius: 8px; /* Rounded corners */
+    z-index: 1; /* Ensure it appears above other elements */
+    display: none; /* Hidden by default */
+}
+
+.dropdown-menu a {
+    display: block; /* Make links block-level for easier clicking */
+    /*color: white; !* Link color *!*/
+    padding: 10px; /* Padding for links */
+    text-decoration: none; /* Remove underline */
+}
+
+.dropdown-menu a:hover {
+    background-color: #e50e46; /* Background color on hover */
+}
+
+#fontDropdownMenu {
+    bottom: 100%; /* Position it above the button */
+    left: 0; /* Align it to the left of the button */
+}
+/* Class to show dropdown */
+.hidden {
+    display: none;
+}
+
+.micIcon {
+    display: none; /* Hides the element */
+}
+
+
+.cancel-btn.active {
+    background-color: #e50e46; /* Active color when microphone is enabled */
+}
+
+
+.low-opacity {
+    opacity: 0.2; /* 20% opacity */
+}
+
+/* Normal state */
+/*#main-content {*/
+/*    border: 1px solid rgba(255, 255, 255, 1); !* Full opacity for border *!*/
+/*}*/
+
+/* When mic is disabled */
+.mic-disabled {
+    border: 1px solid rgba(255, 255, 255, 0.2); /* 20% opacity when mic is disabled */
+}
+
+.mic-enabled {
+    border: 1px solid white; /* Solid border when mic is enabled */
+}
+
+.hidden {
+    display: none;
+}
+
+#transcript_text{
+    color: white;
+    font-family: Urbanist, sans-serif;
+    font-weight: 100;
 }

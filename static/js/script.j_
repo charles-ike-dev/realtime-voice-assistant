@@ -1,0 +1,355 @@
+
+document.addEventListener('DOMContentLoaded', (event) => {
+    const toggleMicBtn = document.getElementById('toggleMic');
+    const clearTranscriptionBtn = document.getElementById('clearTranscription');
+    const sendToGPTBtn = document.getElementById('sendToGPT');
+    const transcriptionText = document.getElementById('transcript_text');
+    const gptResponseText = document.getElementById('gpt_text');
+    const languageSelect = document.getElementById('languageSelect');
+    const transcriptionHeading = document.getElementById('transcriptionHeading');
+    const micStatusIcon = document.getElementById('micStatusIcon');
+    const borderWidth = document.getElementById('border-width');
+    const gptResponse = document.getElementById('gpt_response');
+    const labHeader = document.getElementById('labHeader');
+    const copyText = document.getElementById('copy-text');
+    const styleOptions = document.getElementById('style_options');
+    const promptSelect = document.getElementById('promptSelect');
+	const promptButton = document.getElementById('promptButton');
+
+    let isListening = false;
+    let selectedLanguage = languageSelect.value;
+
+    var socket = io();
+
+    // Aggiorna la trascrizione in tempo reale
+    socket.on('transcription', function(data) {
+        transcriptionText.innerText = data;
+    });
+
+    // Aggiorna la risposta di GPT-4 in tempo reale
+    socket.on('gpt_response', function(data) {
+		//console.log(data)
+		if (promptSelect.textContent.includes("html")) {
+			//console.log(data.replace(/```html|```/g, ''));
+			gptResponseText.innerHTML = data.replace(/```html|```/g, '');
+		} else {
+			gptResponseText.innerText = data;
+		}
+    });
+
+    // Variabili per l'elaborazione audio e il rilevamento del silenzio
+    var mediaRecorder;
+    var audioContext;
+    var analyser;
+    var dataArray;
+    var silenceChecker;
+    var silenceStartedAt = null;
+    var minSilenceDuration = 1000; // millisecondi di silenzio per attivare l'elaborazione
+    var silenceThreshold = 5; // Regola questa soglia in base ai test
+    var hadSound = false; // Indica se è stato rilevato suono durante la registrazione
+    var audioStream;
+
+
+
+    const micLabel = document.getElementById('micLabel');
+    const micIcon = document.getElementById('micIcon');
+
+    toggleMicBtn.addEventListener('mouseover', () => {
+        if (!isListening) {
+            micIcon.src = 'static/images/RtA_Icon_Microfono ON.png'; // Change image on hover
+        }
+    });
+
+    toggleMicBtn.addEventListener('mouseout', () => {
+        // Revert image based on current listening state
+        if (isListening) {
+            micIcon.src = 'static/images/RtA_Icon_Microfono ON.png'; // Keep the ON icon if active
+        } else {
+            micIcon.src = 'static/images/RtA_Icon_Microfono OFF.png'; // Revert to OFF when not active
+        }
+    });
+
+    toggleMicBtn.addEventListener('click', () => {
+        // Emit events when the button is clicked
+        socket.emit('prompt_changed', document.getElementById('promptButton').textContent);
+        socket.emit('language_changed', document.getElementById('selectedLanguageText').textContent);
+        isListening = !isListening;
+
+        console.log('Mic button clicked:', isListening); // Debugging
+
+        if (isListening) {
+            micLabel.textContent = 'Disabilita Microfono';
+            micIcon.src = 'static/images/RtA_Icon_Microfono ON.png';
+            toggleMicBtn.classList.add('active');
+            micStatusIcon.classList.remove('micStatusIcon');
+            gptResponse.classList.remove('hidden');
+            styleOptions.classList.remove('hidden');
+
+            labHeader.classList.add('hidden');
+
+
+
+            transcriptionText.innerHTML = '  ' +
+                '<p class="font-dm-sans font-extralight text-base text-white" style="font-weight: 100;">In ascolto...</p>';
+            startRecording();
+
+            // Enable and change the background color of "Cancella Trascrizione" button
+            clearTranscriptionBtn.disabled = false;
+            clearTranscriptionBtn.classList.remove('opacity-50');
+            clearTranscriptionBtn.style.backgroundColor = '#9EB5BD';
+            clearTranscriptionBtn.style.color = '#ffffff';
+            console.log('Cancella Trascrizione button color changed to gray');
+
+            transcriptionHeading.classList.remove('low-opacity');
+            copyText.classList.remove('low-opacity');
+
+            borderWidth.classList.remove('mic-disabled');
+            borderWidth.classList.add('mic-enabled');
+
+        } else {
+            micLabel.textContent = 'Abilita Microfono';
+            toggleMicBtn.classList.remove('active');
+            borderWidth.classList.add('mic-disabled');
+            borderWidth.classList.remove('mic-enabled'); // Remove enabled class
+            gptResponse.classList.add('hidden');
+            styleOptions.classList.add('hidden');
+
+            labHeader.classList.remove('hidden');
+
+
+
+            transcriptionText.innerHTML = `
+            <div id="transcript_text" class="flex flex-col gap-3">
+                <p class="font-dm-sans font-extralight text-base text-white" style="font-weight: 100;">
+                    Microfono disabilitato. Per avviare la
+                    trascrizione live, <span class="font-bold">abilitare il microfono.</span></p>
+                <p class="font-dm-sans text-base text-white" style="font-weight: 100;">
+                    <span class="font-bold">Smart</span><span style="font-weight: 700; color: #e50e46">7</span> è addestrato su dati
+                    fino a <span class="font-bold">ottobre 2023.</span></p>
+            </div>
+        `;
+            stopRecording();
+
+            transcriptionHeading.classList.add('low-opacity');
+            copyText.classList.add('low-opacity');
+
+            // Disable and revert background color of "Cancella Trascrizione" button
+            clearTranscriptionBtn.disabled = true;
+            clearTranscriptionBtn.classList.add('opacity-50');
+            clearTranscriptionBtn.style.backgroundColor = '#ffffff'; // Revert background color when mic is disabled
+            clearTranscriptionBtn.style.color = '#9EB5BD';
+            micStatusIcon.classList.add('micStatusIcon'); // Hide icon when mic is disabled
+
+            console.log('Cancella Trascrizione button color reverted');
+        }
+    });
+    clearTranscriptionBtn.addEventListener('click', () => {
+        transcriptionText.innerHTML =
+            '<p  class="font-dm-sans  font-extralight  text-base text-white" style="font-weight: 100;">Trascrizione cancellata.</p>';
+
+    });
+
+
+
+
+    // Popola il menu a discesa con i nomi dei file di prompt
+    document.getElementById('promptButton').addEventListener('click', function() {
+        const promptSelect = document.getElementById('promptSelect');
+        promptSelect.classList.toggle('hidden'); // Toggle visibility of the dropdown
+
+        if (promptSelect.children.length === 0) { // Populate only if the list is empty
+            fetch('http://127.0.0.1:5000/get_prompts')
+                .then(response => response.json())
+                .then(data => {
+                    data.forEach(prompt => {
+                        const li = document.createElement('li');
+                        li.className = ' px-4 py-2 text-white hover:bg-[#e50e46] cursor-pointer'; // Custom styling for list items
+                        li.innerText = prompt.replace('.txt', ''); // Adjust display
+                        promptSelect.appendChild(li);
+
+
+                        li.addEventListener('click', () => {
+                            document.getElementById('promptButton').innerText = li.innerText; // Set button text to selected prompt
+                            socket.emit('prompt_changed', document.getElementById('promptButton').textContent);
+							promptSelect.classList.add('hidden'); // Hide dropdown after selection
+                        });
+                    });
+                })
+                .catch(error => console.error('Error fetching prompts:', error));
+        }
+    });
+    
+	languageSelect.addEventListener('change', () => {
+		selectedLanguage = languageSelect.value;
+		// Aggiorna la lingua per la trascrizione
+		console.log('Lingua selezionata:', selectedLanguage);
+		socket.emit('language_changed', selectedLanguage);
+	});
+
+    function startRecording() {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(function(stream) {
+            audioStream = stream;
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            var source = audioContext.createMediaStreamSource(stream);
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 2048;
+            source.connect(analyser);
+            dataArray = new Uint8Array(analyser.fftSize);
+
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.start();
+
+            mediaRecorder.ondataavailable = function(event) {
+                // Invia i dati audio solo se è stato rilevato suono
+                if (hadSound) {
+                    socket.emit('audio_data', event.data);
+                } else {
+                    console.log('Audio silenzioso rilevato, non inviato per la trascrizione.');
+                }
+            };
+
+            mediaRecorder.onstop = function() {
+                console.log('Registrazione interrotta a causa del silenzio.');
+                // Riavvia la registrazione dopo l'elaborazione se l'ascolto è ancora attivo
+                if (isListening && mediaRecorder.state === 'inactive') {
+                    hadSound = false; // Reimposta il rilevamento del suono
+                    mediaRecorder.start();
+                    silenceStartedAt = null;
+                    silenceChecker = setInterval(checkSilence, 200);
+                }
+            };
+
+            function checkSilence() {
+                analyser.getByteTimeDomainData(dataArray);
+
+                var sum = 0;
+                for (var i = 0; i < dataArray.length; i++) {
+                    var value = dataArray[i] - 128;
+                    sum += Math.abs(value);
+                }
+                var average = sum / dataArray.length;
+
+                if (average < silenceThreshold) {
+                    // Silenzio rilevato
+                    if (!silenceStartedAt) {
+                        silenceStartedAt = Date.now();
+                    } else {
+                        if (Date.now() - silenceStartedAt > minSilenceDuration) {
+                            // Abbastanza silenzio, interrompe la registrazione
+                            mediaRecorder.stop();
+                            clearInterval(silenceChecker);
+                        }
+                    }
+                } else {
+                    // Suono rilevato
+                    hadSound = true;
+                    silenceStartedAt = null;
+                }
+            }
+
+            silenceChecker = setInterval(checkSilence, 200);
+
+        })
+        .catch(function(err) {
+            console.error('Errore nell\'accesso al microfono: ' + err);
+            transcriptionText.textContent = 'Errore nell\'accesso al microfono: ' + err;
+        });
+    }
+
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+        }
+        if (audioStream) {
+            audioStream.getTracks().forEach(track => track.stop());
+        }
+        if (silenceChecker) {
+            clearInterval(silenceChecker);
+        }
+        if (audioContext) {
+            audioContext.close();
+        }
+    }
+});
+
+
+const languageSelect = document.getElementById('languageSelect');
+const languageDropdownMenu = document.getElementById('languageDropdownMenu');
+const selectedLanguage = document.getElementById('selectedLanguage');
+
+// Toggle dropdown visibility
+languageSelect.addEventListener('click', () => {
+    languageDropdownMenu.classList.toggle('hidden');
+});
+
+// Close dropdown if clicked outside
+document.addEventListener('click', (event) => {
+    if (!languageSelect.contains(event.target) && !languageDropdownMenu.contains(event.target)) {
+        languageDropdownMenu.classList.add('hidden');
+    }
+});
+
+// Function to select language
+function selectLanguage(language) {
+    // Get the button and the text element
+    const languageSelectButton = document.getElementById('languageSelectButton');
+    const selectedLanguageText = document.getElementById('selectedLanguageText');
+
+    // Update the button text based on the selected language
+    selectedLanguageText.innerHTML = `${language}`;
+	
+	// Send to backend language has changed
+	socket.emit('language_changed', selectedLanguageText.textContent);
+
+    // Optionally, close the dropdown after selection
+    document.getElementById('languageDropdownMenu').classList.add('hidden');
+}
+
+
+// Function to toggle the dropdown visibility
+document.getElementById('fontDropdownButton').addEventListener('click', function() {
+    const dropdownMenu = document.getElementById('fontDropdownMenu');
+    dropdownMenu.classList.toggle('hidden');
+});
+
+// Close the dropdown if the user clicks outside of it
+window.onclick = function(event) {
+    if (!event.target.matches('#fontDropdownButton') && !event.target.closest('#fontDropdownMenu')) {
+        const dropdownMenu = document.getElementById('fontDropdownMenu');
+        dropdownMenu.classList.add('hidden');
+    }
+};
+
+function selectFont(font) {
+    const selectedFont = document.getElementById('selectedFont');
+    selectedFont.textContent = font;  // Update the displayed font name
+    const dropdownMenu = document.getElementById('fontDropdownMenu');
+    dropdownMenu.classList.add('hidden'); // Close the dropdown
+    console.log(`Selected font: ${font}`);
+}
+
+
+const sunButton = document.getElementById('sunButton');
+const moonButton = document.getElementById('moonButton');
+const gptResponse = document.getElementById('gpt_response');
+const gptHeading = document.getElementById('gpt_heading');
+const gptText = document.getElementById('gpt_text');
+
+// Function to switch to light mode
+sunButton.addEventListener('click', () => {
+    gptResponse.style.backgroundColor = 'white';
+    gptHeading.classList.remove('text-white');
+    gptHeading.classList.add('text-[#333333]');
+    gptText.classList.remove('text-white');
+    gptText.classList.add('text-[#333333]');
+});
+
+// Function to switch to dark mode
+moonButton.addEventListener('click', () => {
+    gptResponse.style.backgroundColor = 'transparent';
+    gptHeading.classList.remove('text-[#333333]');
+    gptHeading.classList.add('text-white');
+    gptText.classList.remove('text-[#333333]');
+    gptText.classList.add('text-white');
+});

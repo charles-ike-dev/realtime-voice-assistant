@@ -3,51 +3,208 @@
 <head>
     <meta charset="UTF-8">
     <title>Trascrizione in Tempo Reale con Smart7</title>
-    <!-- Include Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+
+    <!-- Include Tailwind CSS -->
+    <link href="../static/css/output.css" rel="stylesheet">
     <!-- Include il file CSS -->
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/styles.css') }}">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <link rel="stylesheet" href="../static/css/styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.0/socket.io.min.js"></script>
+
 </head>
 <body>
-    <header class="bg-primary text-white text-center py-3">
-        <h1>Smart7 - Trascrizione e Risposta Intelligente</h1>
-    </header>
+    <header class="flex justify-center py-3">
 
-    <div id="main-content" class="container mt-4">
-        <div class="row">
-            <aside id="controls" class="col-md-3 bg-light p-4 rounded shadow-sm">
-                <button id="toggleMic" class="control-btn btn btn-danger w-100 mb-3">Abilita Microfono</button>
-                <select id="languageSelect" class="form-select mb-3">
-                    <option value="it">Italiano</option>
-                    <option value="en">Inglese</option>
-                    <option value="es">Spagnolo</option>
-                </select>
-                <select id="promptSelect" class="form-select mb-3">
-                    <!-- Popolato da JavaScript -->
-                </select>
-                <button id="clearTranscription" class="control-btn btn btn-secondary w-100 mb-3">Cancella Trascrizione</button>
-                <button id="sendToGPT" class="control-btn btn btn-success w-100">Invia a Smart7</button>
-            </aside>
+            <img src="static/images/Smart7_Loghi_Completo Real-time Assistant.png"
+                 alt="SMART7 logo.png"
+                 style="height:50px; margin:10px;">
+        </header>
 
-            <div id="transcription" class="col-md-4 bg-white p-4 rounded shadow-sm">
-                <h2>Trascrizione Live</h2>
-                <p id="transcript_text" class="text-muted">In attesa di trascrizione...</p>
+    <div id="main-content" class="flex flex-col md:flex-row  gap-4 px-4 md:px-16 lg:px-32 justify-center align-middle" style="margin-top: 55px; margin-bottom: 55px">
+        <!-- First Column -->
+        <div id="border-width" class="flex flex-row justify-between border w-full md:w-2/3 lg:w-1/2 rounded-2xl shadow-sm mic-disabled"
+             style="width: 750px; height:600px">
+            <!-- Controls with white background -->
+            <div id="controls" class="flex flex-col bg-white p-8 rounded-xl shadow-sm w-full"
+                 style="gap: 240px; width: 350px;">
+                <div class="flex flex-col gap-3">
+                    <button id="toggleMic" class="flex justify-between text-left items-center control-btn
+            font-urbanist font-bold text-lg bg-[#e50e46] text-white p-4 rounded-lg
+            h-14 hover:bg-white hover:border border-[#e50e46] hover:text-[#e50e46]">
+                        <span id="micLabel">Abilita Microfono</span>
+                        <img id="micIcon" src="static/images/RtA_Icon_Microfono OFF.png"
+                             style="width: 23px; height: 31px;">
+                    </button>
+                    <div class="flex flex-col gap-1">
+                        <div class="font-dm-sans text-[#333333] font-bold text-base">Lingua trascrisione</div>
+                        <div class="relative inline-block w-full">
+                            <button id="languageSelect" class="dropdown dm-sans-bold-18pt w-full bg-[#002733]
+                              border border-[#7f9ea8] text-white px-4 py-2 rounded-lg flex justify-between items-center h-14">
+                              <span id="selectedLanguageText" class="flex gap-1 font-urbanist font-bold text-lg">
+                                  Seleziona <span style="color: #e50e46">lingua</span>
+                                 </span>
+                                <i class="fas fa-chevron-down text-[#7f9ea8]"></i>
+                            </button>
+                            <div id="languageDropdownMenu" class="absolute bg-[#002733] border border-[#7f9ea8] rounded-lg hidden z-10 w-full">
+                                <a href="#" data-value="it" onclick="selectLanguage('Italiano')" class="block px-4 py-2 text-white hover:bg-[#e50e46]">Italiano</a>
+                                <a href="#" data-value="en" onclick="selectLanguage('Inglese')" class="block px-4 py-2 text-white hover:bg-[#e50e46]">Inglese</a>
+                                <a href="#" data-value="es" onclick="selectLanguage('Spagnolo')" class="block px-4 py-2 text-white hover:bg-[#e50e46]">Spagnolo</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1 ">
+                        <div class="font-dm-sans text-[#333333] font-bold text-base">Caso d’uso</div>
+
+<!--                        <div class="relative inline-block w-full">-->
+<!--                            <button id="promptSelect" class="brand-dropdown dm-sans-bold-18pt w-full bg-[#002733]-->
+<!--                                    border border-[#7f9ea8] text-white px-4 py-2 rounded-lg flex justify-between items-center h-14">-->
+<!--                        <span id="selectedModalita" class="flex gap-1 font-urbanist font-bold text-lg">-->
+<!--                              Seleziona <span style="color: #e50e46">Modalita</span>-->
+<!--                        </span>-->
+<!--                                <i class="fas fa-chevron-down text-[#7f9ea8]"></i>-->
+<!--                            </button>-->
+<!--                        </div>-->
+<!--                        <div  class="relative inline-block w-full">-->
+<!--                            <select id="promptSelect" class="dropdown dm-sans-bold-18pt w-full bg-[#002733]-->
+<!--                                        border border-[#7f9ea8] text-white px-4 py-2 rounded-lg flex justify-between items-center h-14">-->
+
+<!--                            </select>-->
+<!--                        </div>-->
+                        <div class="relative inline-block w-full">
+                            <button id="promptButton" class="dropdown dm-sans-bold-18pt
+                                 w-full bg-[#002733] border border-[#7f9ea8] text-white px-4 py-2 rounded-lg flex justify-between items-center h-14">
+                             <span id="selectedModalita" class="flex gap-1 font-urbanist font-bold text-lg">
+                                  Seleziona <span style="color: #e50e46">Modalita</span>
+                            </span>
+                                <i class="fas fa-chevron-down text-[#7f9ea8]"></i>
+                            </button>
+
+                            <ul id="promptSelect" class=" bg-[#002733] text-white hidden absolute border border-[#7f9ea8] rounded-lg z-10 top-full left-0 w-full">
+                            <!-- Options will be populated here -->
+                              </ul>
+                        </div>
+
+                    </div>
+                </div>
+                <div class="flex flex-col">
+                    <button id="clearTranscription" class="control-btn cancel-btn flex items-center text-left
+                     font-urbanist font-semibold text-lg text-[#ccd8dc] pl-4 border border-[#ccd8dc] rounded-lg h-14" disabled>
+                        Cancella Trascrizione
+                    </button>
+                </div>
             </div>
 
-            <div id="gpt_response" class="col-md-4 bg-white p-4 rounded shadow-sm">
-                <h2>Risposta di Smart7</h2>
-                <p id="gpt_text" class="text-muted">In attesa di risposta...</p>
+            <!-- Transcription with transparent background -->
+            <div id="transcription" class="flex flex-col gap-3 bg-transparent shadow-sm w-full md:w-1/2"
+                 style="width: 360px; padding-top: 2rem; padding-right: 1rem; position: relative;">
+                <div class="flex flex-row justify-between">
+                    <h2 id="transcriptionHeading" class="font-dm-sans text-2xl text-white font-bold low-opacity">Trascrizione Live</h2>
+                    <i id="micStatusIcon" class="fa-solid fa-circle micIcon"
+                       style="color: #e50e46; font-size: 0.5rem;"></i>
+                </div>
+                <div id="transcript_text" class="flex flex-col gap-3" style="width: 276px;">
+                    <p class="font-dm-sans font-extralight text-base text-white" style="font-weight: 100;">
+                        Microfono disabilitato. Per avviare la
+                        trascrizione live, <span class="font-bold">abilitare il microfono.</span>
+                    </p>
+                    <p class="font-dm-sans text-base text-white" style="font-weight: 100;">
+                        <span class="font-bold">Smart</span><span style="font-weight: 700; color: #e50e46">7</span> è addestrato su dati
+                        fino a <span class="font-bold">ottobre 2023.</span>
+                    </p>
+                </div>
+
+                <button id="copy-text" class="low-opacity" style="background: none; border: none; padding: 0; cursor: pointer;">
+                    <img src="static/images/RtA_Icon_Copia WHITE.png" style="width: 31px; position: absolute; bottom: 20px; right: 20px;">
+                </button>
+
             </div>
         </div>
+
+
+        <!-- Second Column -->
+
+        <div class="flex flex-col gap-4">
+
+        <div id="labHeader" class="w-full p-4 rounded-2xl shadow-sm"
+             style="background-image: url('static/images/Background.png');
+             background-size: cover; width: 395px; height: 600px;
+             position: relative; border: 1px solid white">
+            <!-- Text Content -->
+            <div  class="flex flex-col justify-center font-urbanist text-white h-full "
+                 style="font-weight: 100; position: absolute; left: 20px; top: 0; bottom: 0; font-size: 22pt; color: #ffffff;
+                  letter-spacing: 1px;">
+                <div>Il laboratorio</div>
+                <div class="font-bold">Star<span style="font-weight: 700; color: #e50e46">7</span></div>
+                <div>dell’intelligenza</div>
+                <div class="font-bold">artificiale</div>
+            </div>
+
+
+        </div>
+
+    <div class="flex flex-col gap-4">
+            <div id="gpt_response" class="flex flex-col gap-3 bg-white p-8 shadow-sm w-full md:w-1/2 rounded-2xl hidden" style="
+             width: 395px; height: 600px;
+            position: relative; border: 1px solid white">
+                <h2 id="gpt_heading" class="font-dm-sans text-2xl text-[#333333] font-bold ">Esperienza Smart7</h2>
+                <p id="gpt_text" class="font-dm-sans  font-extralight  text-base text-[#333333]">In attesa di risposta...</p>
+
+                <button style="background: none; border: none; padding: 0; cursor: pointer;">
+                    <img src="static/images/RtA_Icon_Copia BLUE.png" style="width: 31px; position: absolute; bottom: 20px; right: 20px;">
+                </button>
+            </div>
+            <div  id="style_options"class="flex flex-row hidden" style="gap: 0.5rem;">
+                <div class="relative inline-block" style="width: 200px;">
+                    <button id="fontDropdownButton" class="dm-sans-bold-18pt gap-4 bg-[#002733]
+                                  text-white px-4 py-2 flex justify-between items-center h-8 w-full">
+                                <span id="selectedFont" class="flex gap-1 font-urbanist font-bold text-lg">
+                                    Urbanist </span>
+                        <i class="fas fa-chevron-down text-[#7f9ea8]"></i>
+                    </button>
+                    <div id="fontDropdownMenu" class="absolute bg-white rounded-lg hidden z-10 w-full h-[86px]">
+                        <a href="#" data-value="urbanist" onclick="selectFont('Urbanist'); toggleDropdown();" class="block px-4 py-2 text-[#002733] font-urbanist font-bold hover:text-[#e50e46]">Urbanist</a>
+                        <a href="#" data-value="dm-sans" onclick="selectFont('DM Sans'); toggleDropdown();" class="block px-4 py-2 text-[#002733] font-dm-sans font-bold hover:text-[#e50e46]">DM Sans</a>
+                    </div>
+                </div>
+
+                <button class="flex flex-row text-white gap-2 bg-[#002733] justify-center items-center" style="width: 100px">
+                    <img src="static/images/RtA_Icon_PLUS.png" style="width: 19px; height: 19px">
+                    <img src="static/images/RtA_Icon_Aa.png" style=" width: 35px; height: 25px">
+                    <img src="static/images/RtA_Icon_MINUS.png" style="width: 19px; height:19px">
+                </button>
+
+                <div class="flex flex-row text-white bg-[#002733] justify-center items-center">
+                    <!-- Sun button with white background -->
+                    <button id="sunButton" class="bg-white p-2 rounded-full">
+                        <img src="static/images/RtA_Icon_SUN.png" style="height: 27.5px;" alt="Sun Icon">
+                    </button>
+
+                    <!-- Moon button with #002733 background -->
+                    <button  id="moonButton" class="bg-[#002733] p-2 rounded-full">
+                        <img src="static/images/RtA_Icon_MOON.png" style="height: 28px;" alt="Moon Icon">
+                    </button>
+                </div>
+
+            </div>
+
+</div>
+
+
+
     </div>
-
-    <footer class="bg-primary text-white text-center py-2 fixed-bottom">
-        <p>&copy; 2024 Star7</p>
-    </footer>
-
-    <script type="text/javascript" src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<!--    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>-->
 </body>
 </html>
