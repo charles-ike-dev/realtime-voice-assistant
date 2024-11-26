@@ -6,11 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const pauseIcon = document.getElementById('pauseIcon');
     const recordLabel = document.getElementById('recordLabel');
     const clearTranscriptionBtn = document.getElementById('clearTranscription');
-    const transcriptionText = document.getElementById('transcript_text');
     const gptResponseText = document.getElementById('gpt_text');
     const transcriptionHeading = document.getElementById('transcriptionHeading');
-    const micStatusIcon = document.getElementById('micStatusIcon');
-    const borderWidth = document.getElementById('border-width');
+    const controls = document.getElementById('controls');
     const gptResponse = document.getElementById('gpt_response');
     const labHeader = document.getElementById('labHeader');
     const copyText = document.getElementById('copy-text');
@@ -28,6 +26,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const sunButton = document.getElementById('sunButton');
     const moonButton = document.getElementById('moonButton');
     const gptHeading = document.getElementById('gpt_heading');
+    const chatHistory = document.getElementById("chat_history");
+    const waitingText = document.getElementById("waiting_text");
 
     // Variabili di stato
     let isListening = false;
@@ -44,15 +44,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Eventi socket
     socket.on('transcription', (data) => {
-        transcriptionText.innerText = data;
+        addChat('transcript_text', data);
     });
 
     socket.on('gpt_response', (data) => {
-        if (promptButton.textContent.includes("html")) {
-            gptResponseText.innerHTML = data.replace(/```html|```/g, '');
-        } else {
-            gptResponseText.innerText = data;
-        }
+        addChat('gpt_text', marked.parse(data));
     });
 
     // Gestione del microfono
@@ -77,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .catch((err) => {
             console.error('Errore nell\'accesso al microfono: ' + err);
-            transcriptionText.textContent = 'Errore nell\'accesso al microfono: ' + err;
+            waitingText.textContent = 'Errore nell\'accesso al microfono: ' + err;
         });
     });
 
@@ -92,30 +88,17 @@ document.addEventListener('DOMContentLoaded', () => {
         micIcon.src = isListening ? 'static/images/RtA_Icon_Microfono ON.png' : 'static/images/RtA_Icon_Microfono OFF.png';
         toggleMicBtn.classList.add('hidden');
         recordBtn.classList.remove('hidden')
-        micStatusIcon.classList.toggle('micStatusIcon', !isListening);
+        labHeader.classList.toggle('hidden', isListening);
         gptResponse.classList.toggle('hidden', !isListening);
         styleOptions.classList.toggle('hidden', !isListening);
-        labHeader.classList.toggle('hidden', isListening);
         transcriptionHeading.classList.toggle('low-opacity', !isListening);
         copyText.classList.toggle('low-opacity', !isListening);
-        borderWidth.classList.toggle('mic-enabled', isListening);
-        borderWidth.classList.toggle('mic-disabled', !isListening);
+        controls.classList.toggle('mic-enabled', isListening);
+        controls.classList.toggle('mic-disabled', !isListening);
         clearTranscriptionBtn.disabled = !isListening;
         clearTranscriptionBtn.classList.toggle('opacity-50', !isListening);
         clearTranscriptionBtn.style.backgroundColor = isListening ? '#9EB5BD' : '#ffffff';
         clearTranscriptionBtn.style.color = isListening ? '#ffffff' : '#9EB5BD';
-        transcriptionText.innerHTML = isListening
-            ? '<p class="font-dm-sans font-extralight text-base text-white" style="font-weight: 100;">In ascolto...</p>'
-            : `
-                <div id="transcript_text" class="flex flex-col gap-3">
-                    <p class="font-dm-sans font-extralight text-base text-white" style="font-weight: 100;">
-                        Microfono disabilitato. Per avviare la trascrizione live, <span class="font-bold">abilitare il microfono.</span>
-                    </p>
-                    <p class="font-dm-sans text-base text-white" style="font-weight: 100;">
-                        <span class="font-bold">Smart</span><span style="font-weight: 700; color: #e50e46">7</span> è addestrato su dati fino a <span class="font-bold">ottobre 2023.</span>
-                    </p>
-                </div>
-            `;
         isListening ? startRecording() : stopRecording();
         updateRecordBtnState();
         socket.emit('prompt_changed', promptButton.textContent);
@@ -130,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Pulsante per cancellare la trascrizione
     clearTranscriptionBtn.addEventListener('click', () => {
-        transcriptionText.innerHTML = '<p class="font-dm-sans font-extralight text-base text-white" style="font-weight: 100;">Trascrizione cancellata.</p>';
+        chatHistory.removeChild();
     });
 
     // Selezione del prompt
@@ -284,5 +267,20 @@ document.addEventListener('DOMContentLoaded', () => {
             hadSound = true;
             silenceStartedAt = null;
         }
+    }
+
+    function addChat(type, message) {
+        const bubbleContainer = document.createElement("div");
+        bubbleContainer.id = type === `${type}_container`;
+        bubbleContainer.className = `flex w-full ${type === "transcript_text" ? 'justify-start' : 'justify-end'}`;
+
+        const msgBubble = document.createElement("div");
+        msgBubble.id = type;
+        msgBubble.className = "p-3 font-dm-sans font-extralight text-base rounded-lg";
+        msgBubble.style.cssText = `width: fit-content; max-width: 70%; ${type === "transcript_text" ? 'background-color: rgb(203, 213, 225)' : 'background-color: rgb(125 211 252)'};`;
+        msgBubble.innerHTML = message;
+
+        bubbleContainer.appendChild(msgBubble);
+        chatHistory.appendChild(bubbleContainer);
     }
 });
