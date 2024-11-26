@@ -84,6 +84,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateMicState() {
+        updateRecordBtnState();
         micLabel.textContent = isListening ? 'Disabilita Microfono' : 'Abilita Microfono';
         micIcon.src = isListening ? 'static/images/RtA_Icon_Microfono ON.png' : 'static/images/RtA_Icon_Microfono OFF.png';
         toggleMicBtn.classList.add('hidden');
@@ -100,7 +101,6 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTranscriptionBtn.style.backgroundColor = isListening ? '#9EB5BD' : '#ffffff';
         clearTranscriptionBtn.style.color = isListening ? '#ffffff' : '#9EB5BD';
         isListening ? startRecording() : stopRecording();
-        updateRecordBtnState();
         socket.emit('prompt_changed', promptButton.textContent);
         socket.emit('language_changed', selectedLanguageText.textContent);
     }
