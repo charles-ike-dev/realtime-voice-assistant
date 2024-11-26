@@ -36,14 +36,6 @@ h1, h2 {
     content: url('static/images/RtA_Icon_Microfono ON.png');
 }
 
-/* General button styles */
-#toggleMic {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%; /* Ensure full width */
-}
-
 /* Hover state */
 #toggleMic:hover {
     background-color: white;

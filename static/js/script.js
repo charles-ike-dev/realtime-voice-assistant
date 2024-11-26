@@ -1,6 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
     // Elementi DOM
     const toggleMicBtn = document.getElementById('toggleMic');
+    const recordBtn = document.getElementById('recordBtn');
+    const recordIcon = document.getElementById('recordIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const recordLabel = document.getElementById('recordLabel');
     const clearTranscriptionBtn = document.getElementById('clearTranscription');
     const transcriptionText = document.getElementById('transcript_text');
     const gptResponseText = document.getElementById('gpt_text');
@@ -24,7 +28,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const sunButton = document.getElementById('sunButton');
     const moonButton = document.getElementById('moonButton');
     const gptHeading = document.getElementById('gpt_heading');
-    const togglePlay = document.getElementById('togglePlay');
 
     // Variabili di stato
     let isListening = false;
@@ -63,16 +66,32 @@ document.addEventListener('DOMContentLoaded', () => {
         micIcon.src = isListening ? 'static/images/RtA_Icon_Microfono ON.png' : 'static/images/RtA_Icon_Microfono OFF.png';
     });
 
-    micIcon.addEventListener('click', () => {
-        isListening = !isListening;
-        updateMicState();
+    toggleMicBtn.addEventListener('click', async () => {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+        .then((stream) => {
+            audioStream = stream;
+            if (audioStream) {
+                isListening = true;
+                updateMicState();
+            }
+        })
+        .catch((err) => {
+            console.error('Errore nell\'accesso al microfono: ' + err);
+            transcriptionText.textContent = 'Errore nell\'accesso al microfono: ' + err;
+        });
     });
+
+    function updateRecordBtnState () {
+        recordIcon.classList.toggle('hidden', isPlaying)
+        pauseIcon.classList.toggle('hidden', !isPlaying)
+        recordLabel.textContent = isPlaying ? 'Registrazione in corso' : 'Registrazione in pausa';
+    }
 
     function updateMicState() {
         micLabel.textContent = isListening ? 'Disabilita Microfono' : 'Abilita Microfono';
         micIcon.src = isListening ? 'static/images/RtA_Icon_Microfono ON.png' : 'static/images/RtA_Icon_Microfono OFF.png';
-        togglePlay.classList.toggle('hidden', !isListening);
-        toggleMicBtn.classList.toggle('active', isListening);
+        toggleMicBtn.classList.add('hidden');
+        recordBtn.classList.remove('hidden')
         micStatusIcon.classList.toggle('micStatusIcon', !isListening);
         gptResponse.classList.toggle('hidden', !isListening);
         styleOptions.classList.toggle('hidden', !isListening);
@@ -98,14 +117,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
             `;
         isListening ? startRecording() : stopRecording();
+        updateRecordBtnState();
         socket.emit('prompt_changed', promptButton.textContent);
         socket.emit('language_changed', selectedLanguageText.textContent);
     }
 
-    togglePlay.addEventListener('click', () => {
+    recordBtn.addEventListener('click', () => {
         isPlaying ? pauseRecording() : resumeRecording();
-        togglePlay.src = isPlaying ? 'static/images/RtA_Icon_PLAY.png' : 'static/images/RtA_Icon_PAUSE.png';
         isPlaying = !isPlaying;
+        updateRecordBtnState();
     });
 
     // Pulsante per cancellare la trascrizione
@@ -190,43 +210,37 @@ document.addEventListener('DOMContentLoaded', () => {
     // Funzioni di registrazione
     function startRecording() {
         console.log('start recording');
-        navigator.mediaDevices.getUserMedia({ audio: true })
-            .then((stream) => {
-                audioStream = stream;
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const source = audioContext.createMediaStreamSource(stream);
-                analyser = audioContext.createAnalyser();
-                analyser.fftSize = 2048;
-                source.connect(analyser);
-                dataArray = new Uint8Array(analyser.fftSize);
+        if (audioStream) {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const source = audioContext.createMediaStreamSource(audioStream);
+            analyser = audioContext.createAnalyser();
+            analyser.fftSize = 2048;
+            source.connect(analyser);
+            dataArray = new Uint8Array(analyser.fftSize);
 
-                mediaRecorder = new MediaRecorder(stream);
-                mediaRecorder.start();
-                isPlaying = true;
+            mediaRecorder = new MediaRecorder(audioStream);
+            mediaRecorder.start();
+            isPlaying = true;
 
-                mediaRecorder.ondataavailable = (event) => {
-                    if (hadSound && isPlaying) {
-                        socket.emit('audio_data', event.data);
-                    } else {
-                        console.log('Audio silenzioso rilevato, non inviato per la trascrizione.');
-                    }
-                };
+            mediaRecorder.ondataavailable = (event) => {
+                if (hadSound) {
+                    socket.emit('audio_data', event.data);
+                } else {
+                    console.log('Audio silenzioso rilevato, non inviato per la trascrizione.');
+                }
+            };
 
-                mediaRecorder.onstop = () => {
-                    if (isListening) {
-                        hadSound = false;
-                        mediaRecorder.start();
-                        silenceStartedAt = null;
-                        silenceChecker = setInterval(checkSilence, 200);
-                    }
-                };
+            mediaRecorder.onstop = () => {
+                if (isListening) {
+                    hadSound = false;
+                    mediaRecorder.start();
+                    silenceStartedAt = null;
+                    silenceChecker = setInterval(checkSilence, 200);
+                }
+            };
 
-                silenceChecker = setInterval(checkSilence, 200);
-            })
-            .catch((err) => {
-                console.error('Errore nell\'accesso al microfono: ' + err);
-                transcriptionText.textContent = 'Errore nell\'accesso al microfono: ' + err;
-            });
+            silenceChecker = setInterval(checkSilence, 200);
+        }
     }
 
     function pauseRecording() {
@@ -252,7 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (audioStream) audioStream.getTracks().forEach(track => track.stop());
         if (silenceChecker) clearInterval(silenceChecker);
         if (audioContext) audioContext.close();
-        togglePlay.src = 'static/images/RtA_Icon_PAUSE.png';
     }
 
     function checkSilence() {
