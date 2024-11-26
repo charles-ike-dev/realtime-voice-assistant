@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 isPlaying = true;
 
                 mediaRecorder.ondataavailable = (event) => {
-                    if (hadSound) {
+                    if (hadSound && isPlaying) {
                         socket.emit('audio_data', event.data);
                     } else {
                         console.log('Audio silenzioso rilevato, non inviato per la trascrizione.');
