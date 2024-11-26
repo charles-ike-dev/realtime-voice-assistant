@@ -39,13 +39,15 @@
             <div id="controls" class="flex flex-col bg-white p-8 rounded-xl shadow-sm w-full"
                  style="gap: 240px; width: 350px;">
                 <div class="flex flex-col gap-3">
-                    <button id="toggleMic" class="flex justify-between text-left items-center control-btn
+                    <div id="toggleMic" class="flex justify-between text-left items-center control-btn
             font-urbanist font-bold text-lg bg-[#e50e46] text-white p-4 rounded-lg
             h-14 hover:bg-white hover:border border-[#e50e46] hover:text-[#e50e46]">
+                        <img role="button" id="togglePlay" src="static/images/RtA_Icon_PAUSE.png"
+                             style="width: 23px; height: 31px;" class="hidden z-10">
                         <span id="micLabel">Abilita Microfono</span>
-                        <img id="micIcon" src="static/images/RtA_Icon_Microfono OFF.png"
+                        <img role="button" id="micIcon" src="static/images/RtA_Icon_Microfono OFF.png"
                              style="width: 23px; height: 31px;">
-                    </button>
+                    </div>
                     <div class="flex flex-col gap-1">
                         <div class="font-dm-sans text-[#333333] font-bold text-base">Lingua trascrizione</div>
                         <div class="relative inline-block w-full">
