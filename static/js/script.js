@@ -7,11 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const recordLabel = document.getElementById('recordLabel');
     const clearTranscriptionBtn = document.getElementById('clearTranscription');
     const gptResponseText = document.getElementById('gpt_text');
-    const transcriptionHeading = document.getElementById('transcriptionHeading');
     const controls = document.getElementById('controls');
     const gptResponse = document.getElementById('gpt_response');
     const labHeader = document.getElementById('labHeader');
-    const copyText = document.getElementById('copy-text');
     const styleOptions = document.getElementById('style_options');
     const promptSelect = document.getElementById('promptSelect');
     const promptButton = document.getElementById('promptButton');
@@ -28,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const gptHeading = document.getElementById('gpt_heading');
     const chatHistory = document.getElementById("chat_history");
     const waitingText = document.getElementById("waiting_text");
+    const errorText = document.getElementById("error_text");
 
     // Variabili di stato
     let isListening = false;
@@ -73,7 +72,8 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .catch((err) => {
             console.error('Errore nell\'accesso al microfono: ' + err);
-            waitingText.textContent = 'Errore nell\'accesso al microfono: ' + err;
+            waitingText.textContent = '';
+            errorText.textContent = 'Errore nell\'accesso al microfono: ' + err;
         });
     });
 
@@ -84,7 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateMicState() {
-        updateRecordBtnState();
         micLabel.textContent = isListening ? 'Disabilita Microfono' : 'Abilita Microfono';
         micIcon.src = isListening ? 'static/images/RtA_Icon_Microfono ON.png' : 'static/images/RtA_Icon_Microfono OFF.png';
         toggleMicBtn.classList.add('hidden');
@@ -92,8 +91,6 @@ document.addEventListener('DOMContentLoaded', () => {
         labHeader.classList.toggle('hidden', isListening);
         gptResponse.classList.toggle('hidden', !isListening);
         styleOptions.classList.toggle('hidden', !isListening);
-        transcriptionHeading.classList.toggle('low-opacity', !isListening);
-        copyText.classList.toggle('low-opacity', !isListening);
         controls.classList.toggle('mic-enabled', isListening);
         controls.classList.toggle('mic-disabled', !isListening);
         clearTranscriptionBtn.disabled = !isListening;
@@ -101,6 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTranscriptionBtn.style.backgroundColor = isListening ? '#9EB5BD' : '#ffffff';
         clearTranscriptionBtn.style.color = isListening ? '#ffffff' : '#9EB5BD';
         isListening ? startRecording() : stopRecording();
+        updateRecordBtnState();
         socket.emit('prompt_changed', promptButton.textContent);
         socket.emit('language_changed', selectedLanguageText.textContent);
     }
@@ -186,8 +184,10 @@ document.addEventListener('DOMContentLoaded', () => {
         gptResponse.style.backgroundColor = bgColor;
         gptHeading.classList.toggle('text-white', !isLight);
         gptHeading.classList.toggle('text-[#333333]', isLight);
-        gptResponseText.classList.toggle('text-white', !isLight);
-        gptResponseText.classList.toggle('text-[#333333]', isLight);
+        if (gptResponseText) {
+            gptResponseText.classList.toggle('text-white', !isLight);
+            gptResponseText.classList.toggle('text-[#333333]', isLight);
+        }
     }
 
     // Funzioni di registrazione
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             isPlaying = true;
 
             mediaRecorder.ondataavailable = (event) => {
-                if (hadSound) {
+                if (hadSound && isPlaying) {
                     socket.emit('audio_data', event.data);
                 } else {
                     console.log('Audio silenzioso rilevato, non inviato per la trascrizione.');
