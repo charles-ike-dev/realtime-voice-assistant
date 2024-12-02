@@ -205,6 +205,14 @@ document.addEventListener('DOMContentLoaded', () => {
             mediaRecorder.start();
             isPlaying = true;
 
+            const rect = gptResponse.getBoundingClientRect();
+            const viewportHeight = window.innerHeight;
+            const isCentered = rect.top >= viewportHeight * 0.3 && rect.bottom <= viewportHeight * 0.7;
+    
+            if (!isCentered) {
+                gptResponse.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+
             mediaRecorder.ondataavailable = (event) => {
                 if (hadSound && isPlaying) {
                     socket.emit('audio_data', event.data);
@@ -282,5 +290,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bubbleContainer.appendChild(msgBubble);
         chatHistory.appendChild(bubbleContainer);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
     }
 });
