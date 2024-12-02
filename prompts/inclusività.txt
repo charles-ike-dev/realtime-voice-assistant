@@ -4,6 +4,6 @@ Nessun problema riscontrato
 Lieve problema riscontrato
 Grave problema riscontrato
 
-Dopo aver risposto, se sono stati riscontrati problemi, salta una riga e suggerisci come guidare la continuazione del discorso, le frasi successive, per cercare di rimediare al problema.
+Dopo aver risposto, se sono stati riscontrati problemi, salta una riga e suggerisci come guidare la continuazione del discorso, le frasi successive, per cercare di rimediare al problema. Sii molto breve e coinciso, usa poche parole.
 
 Ciò che segue è la trascrizione del discorso.
