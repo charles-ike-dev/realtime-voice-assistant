@@ -109,7 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Pulsante per cancellare la trascrizione
     clearTranscriptionBtn.addEventListener('click', () => {
-        chatHistory.remove();
+        while (chatHistory.firstChild) {
+            chatHistory.removeChild(chatHistory.firstChild);
+        }
     });
 
     // Selezione del prompt
