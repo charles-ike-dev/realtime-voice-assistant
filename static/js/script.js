@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const pauseIcon = document.getElementById('pauseIcon');
     const recordLabel = document.getElementById('recordLabel');
     const clearTranscriptionBtn = document.getElementById('clearTranscription');
-    const gptResponseText = document.getElementById('gpt_text');
     const controls = document.getElementById('controls');
     const gptResponse = document.getElementById('gpt_response');
     const labHeader = document.getElementById('labHeader');
@@ -23,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedFont = document.getElementById('selectedFont');
     const sunButton = document.getElementById('sunButton');
     const moonButton = document.getElementById('moonButton');
-    const gptHeading = document.getElementById('gpt_heading');
     const chatHistory = document.getElementById("chat_history");
     const waitingText = document.getElementById("waiting_text");
     const errorText = document.getElementById("error_text");
@@ -78,8 +76,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function updateRecordBtnState () {
-        recordIcon.classList.toggle('hidden', isPlaying)
-        pauseIcon.classList.toggle('hidden', !isPlaying)
+        recordIcon.classList.toggle('hidden', isPlaying);
+        pauseIcon.classList.toggle('hidden', !isPlaying);
+        clearTranscriptionBtn.disabled = !isPlaying;
+        clearTranscriptionBtn.classList.toggle('opacity-50', !isPlaying);
+        clearTranscriptionBtn.style.backgroundColor = isPlaying ? '#9EB5BD' : '#ffffff';
+        clearTranscriptionBtn.style.color = isPlaying ? '#ffffff' : '#9EB5BD';
         recordLabel.textContent = isPlaying ? 'Registrazione in corso' : 'Registrazione in pausa';
     }
 
@@ -93,10 +95,6 @@ document.addEventListener('DOMContentLoaded', () => {
         styleOptions.classList.toggle('hidden', !isListening);
         controls.classList.toggle('mic-enabled', isListening);
         controls.classList.toggle('mic-disabled', !isListening);
-        clearTranscriptionBtn.disabled = !isListening;
-        clearTranscriptionBtn.classList.toggle('opacity-50', !isListening);
-        clearTranscriptionBtn.style.backgroundColor = isListening ? '#9EB5BD' : '#ffffff';
-        clearTranscriptionBtn.style.color = isListening ? '#ffffff' : '#9EB5BD';
         isListening ? startRecording() : stopRecording();
         updateRecordBtnState();
         socket.emit('prompt_changed', promptButton.textContent);
@@ -111,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Pulsante per cancellare la trascrizione
     clearTranscriptionBtn.addEventListener('click', () => {
-        chatHistory.removeChild();
+        chatHistory.remove();
     });
 
     // Selezione del prompt
@@ -178,16 +176,17 @@ document.addEventListener('DOMContentLoaded', () => {
     sunButton.addEventListener('click', () => setLightMode(true));
     moonButton.addEventListener('click', () => setLightMode(false));
 
+    function toggleColorByTheme(container, isLight) {
+        if (container) {
+            container.classList.toggle('text-white', !isLight);
+            container.classList.toggle('text-[#333333]', isLight);
+        }
+    }
+
     function setLightMode(isLight) {
-        const textColor = isLight ? 'text-[#333333]' : 'text-white';
         const bgColor = isLight ? 'white' : 'transparent';
         gptResponse.style.backgroundColor = bgColor;
-        gptHeading.classList.toggle('text-white', !isLight);
-        gptHeading.classList.toggle('text-[#333333]', isLight);
-        if (gptResponseText) {
-            gptResponseText.classList.toggle('text-white', !isLight);
-            gptResponseText.classList.toggle('text-[#333333]', isLight);
-        }
+        toggleColorByTheme(gptResponse, isLight);
     }
 
     // Funzioni di registrazione
