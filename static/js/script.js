@@ -78,10 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateRecordBtnState () {
         recordIcon.classList.toggle('hidden', isPlaying);
         pauseIcon.classList.toggle('hidden', !isPlaying);
-        clearTranscriptionBtn.disabled = !isPlaying;
-        clearTranscriptionBtn.classList.toggle('opacity-50', !isPlaying);
-        clearTranscriptionBtn.style.backgroundColor = isPlaying ? '#9EB5BD' : '#ffffff';
-        clearTranscriptionBtn.style.color = isPlaying ? '#ffffff' : '#9EB5BD';
         recordLabel.textContent = isPlaying ? 'Registrazione in corso' : 'Registrazione in pausa';
     }
 
@@ -95,6 +91,10 @@ document.addEventListener('DOMContentLoaded', () => {
         styleOptions.classList.toggle('hidden', !isListening);
         controls.classList.toggle('mic-enabled', isListening);
         controls.classList.toggle('mic-disabled', !isListening);
+        clearTranscriptionBtn.disabled = !isListening;
+        clearTranscriptionBtn.classList.toggle('opacity-50', !isListening);
+        clearTranscriptionBtn.style.backgroundColor = isListening ? '#9EB5BD' : '#ffffff';
+        clearTranscriptionBtn.style.color = isListening ? '#ffffff' : '#9EB5BD';
         isListening ? startRecording() : stopRecording();
         updateRecordBtnState();
         socket.emit('prompt_changed', promptButton.textContent);
