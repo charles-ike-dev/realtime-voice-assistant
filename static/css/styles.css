@@ -12,8 +12,22 @@ body {
     color: #333;
 }
 
-h1, h2 {
+h1, h2, h3 {
     font-weight: bold;
+}
+
+#gpt_text h3 {
+    font-size: 1.5em;
+    margin: 1em 0 0.5em;
+}
+
+#gpt_text ul, ol {
+    list-style: disc;
+    margin: 0 0 1em 2em;
+}
+
+#gpt_text li {
+    margin: 0.5em 0;
 }
 
 #transcription, #gpt_response {
