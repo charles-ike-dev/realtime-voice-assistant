@@ -1,4 +1,4 @@
-openai
-Flask
-flask-socketio
-python-dotenv
+openai>=1.45.0
+Flask>=2.3
+flask-socketio>=5.3
+python-dotenv>=1.0
