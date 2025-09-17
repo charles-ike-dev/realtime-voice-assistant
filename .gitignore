@@ -165,3 +165,6 @@ cython_debug/
 ffmpeg.exe
 ffplay.exe
 ffprobe.exe
+
+# Temp audio
+*.wav
