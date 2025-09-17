@@ -6,7 +6,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const pauseIcon = document.getElementById('pauseIcon');
     const recordLabel = document.getElementById('recordLabel');
     const clearTranscriptionBtn = document.getElementById('clearTranscription');
-    const gptResponseText = document.getElementById('gpt_text');
     const controls = document.getElementById('controls');
     const gptResponse = document.getElementById('gpt_response');
     const labHeader = document.getElementById('labHeader');
@@ -23,7 +22,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const selectedFont = document.getElementById('selectedFont');
     const sunButton = document.getElementById('sunButton');
     const moonButton = document.getElementById('moonButton');
-    const gptHeading = document.getElementById('gpt_heading');
     const chatHistory = document.getElementById("chat_history");
     const waitingText = document.getElementById("waiting_text");
     const errorText = document.getElementById("error_text");
@@ -78,8 +76,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function updateRecordBtnState () {
-        recordIcon.classList.toggle('hidden', isPlaying)
-        pauseIcon.classList.toggle('hidden', !isPlaying)
+        recordIcon.classList.toggle('hidden', isPlaying);
+        pauseIcon.classList.toggle('hidden', !isPlaying);
         recordLabel.textContent = isPlaying ? 'Registrazione in corso' : 'Registrazione in pausa';
     }
 
@@ -111,7 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Pulsante per cancellare la trascrizione
     clearTranscriptionBtn.addEventListener('click', () => {
-        chatHistory.removeChild();
+        while (chatHistory.firstChild) {
+            chatHistory.removeChild(chatHistory.firstChild);
+        }
     });
 
     // Selezione del prompt
@@ -178,16 +178,17 @@ document.addEventListener('DOMContentLoaded', () => {
     sunButton.addEventListener('click', () => setLightMode(true));
     moonButton.addEventListener('click', () => setLightMode(false));
 
+    function toggleColorByTheme(container, isLight) {
+        if (container) {
+            container.classList.toggle('text-white', !isLight);
+            container.classList.toggle('text-[#333333]', isLight);
+        }
+    }
+
     function setLightMode(isLight) {
-        const textColor = isLight ? 'text-[#333333]' : 'text-white';
         const bgColor = isLight ? 'white' : 'transparent';
         gptResponse.style.backgroundColor = bgColor;
-        gptHeading.classList.toggle('text-white', !isLight);
-        gptHeading.classList.toggle('text-[#333333]', isLight);
-        if (gptResponseText) {
-            gptResponseText.classList.toggle('text-white', !isLight);
-            gptResponseText.classList.toggle('text-[#333333]', isLight);
-        }
+        toggleColorByTheme(gptResponse, isLight);
     }
 
     // Funzioni di registrazione
@@ -204,6 +205,14 @@ document.addEventListener('DOMContentLoaded', () => {
             mediaRecorder = new MediaRecorder(audioStream);
             mediaRecorder.start();
             isPlaying = true;
+
+            const rect = gptResponse.getBoundingClientRect();
+            const viewportHeight = window.innerHeight;
+            const isCentered = rect.top >= viewportHeight * 0.3 && rect.bottom <= viewportHeight * 0.7;
+    
+            if (!isCentered) {
+                gptResponse.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
 
             mediaRecorder.ondataavailable = (event) => {
                 if (hadSound && isPlaying) {
@@ -282,5 +291,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         bubbleContainer.appendChild(msgBubble);
         chatHistory.appendChild(bubbleContainer);
+        chatHistory.scrollTop = chatHistory.scrollHeight;
     }
 });
