@@ -78,9 +78,3 @@ Add a UTF-8 `.txt` file to `prompts/` containing the system prompt. It appears i
 
 - `main_talk.py` needs `pip install requests`, `ELEVENLABS_API_KEY` (and optionally `ELEVENLABS_VOICE_ID`) in `.env`, and a `prompt.txt` file in the project root.
 - `main_speech.py` sends `gpt_response` as an object (`{text, audio}`), while `static/js/script.js` expects a string.
-
-## Known limitations
-
-- Language, use case and the pending transcription are stored in global variables, so all connected clients share them. The app is meant for one user at a time.
-- Every segment is treated as a complete sentence (`is_sentence_complete` always returns `True`), so each one is sent to the model as soon as it is transcribed.
-- The server runs with `debug=True`. Turn this off before exposing it beyond localhost.
